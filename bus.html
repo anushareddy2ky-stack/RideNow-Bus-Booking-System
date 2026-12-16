@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RideNow - Bus Reservation</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header class="site-header">
+
+        <nav class="navbar">
+
+            <a href="index.html" class="logo">RideNow</a>
+
+            <ul class="nav-links">
+
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#services">Services</a></li>
+                <li><a href="index.html#about">About</a></li>
+
+            </ul>
+
+        </nav>
+
+    </header>
+
+
+    <!-- Bus Booking Section -->
+
+    <main>
+
+        <section class="booking-page">
+
+            <div class="booking-container">
+
+                <h2>Book Your Bus Ticket</h2>
+
+                <p>Enter your details to plan your journey.</p>
+
+
+                <form id="busSearchForm">
+
+
+                    <!-- CUSTOMER DETAILS -->
+
+                    <h3 class="form-section-title">
+                        Customer Details
+                    </h3>
+
+                    <label for="customerName">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="customerName"
+                        placeholder="Enter your full name"
+                        required
+                    >
+
+
+                    <label for="customerMobile">Mobile Number</label>
+
+                    <input
+                        type="tel"
+                        id="customerMobile"
+                        placeholder="Enter 10-digit mobile number"
+                        pattern="[6-9][0-9]{9}"
+                        maxlength="10"
+                        inputmode="numeric"
+                        required
+                    >
+
+
+                    <label for="customerEmail">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="customerEmail"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+
+                    <!-- JOURNEY DETAILS -->
+
+                    <h3 class="form-section-title">
+                        Journey Details
+                    </h3>
+
+
+                    <label for="source">From</label>
+
+                    <select id="source" required>
+
+                        <option value="">
+                            Select Starting Location
+                        </option>
+
+                        <option value="Kadapa">Kadapa</option>
+
+                        <option value="Tirupati">Tirupati</option>
+
+                        <option value="Hyderabad">Hyderabad</option>
+
+                        <option value="Bangalore">Bangalore</option>
+
+                        <option value="Chennai">Chennai</option>
+
+                        <option value="Vijayawada">Vijayawada</option>
+
+                    </select>
+
+
+                    <label for="destination">To</label>
+
+                    <select id="destination" required>
+
+                        <option value="">
+                            Select Destination
+                        </option>
+
+                        <option value="Kadapa">Kadapa</option>
+
+                        <option value="Tirupati">Tirupati</option>
+
+                        <option value="Hyderabad">Hyderabad</option>
+
+                        <option value="Bangalore">Bangalore</option>
+
+                        <option value="Chennai">Chennai</option>
+
+                        <option value="Vijayawada">Vijayawada</option>
+
+                    </select>
+
+
+                    <label for="travelDate">Travel Date</label>
+
+                    <input
+                        type="date"
+                        id="travelDate"
+                        required
+                    >
+
+
+                    <label for="passengers">
+                        Number of Passengers
+                    </label>
+
+                    <select id="passengers" required>
+
+                        <option value="">Select Passengers</option>
+
+                        <option value="1">1 Passenger</option>
+
+                        <option value="2">2 Passengers</option>
+
+                        <option value="3">3 Passengers</option>
+
+                        <option value="4">4 Passengers</option>
+
+                        <option value="5">5 Passengers</option>
+
+                    </select>
+
+
+                    <button type="submit">
+                        Search Buses
+                    </button>
+
+                </form>
+
+
+                <!-- SEARCH RESULTS -->
+
+                <div id="busResults" aria-live="polite"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RideNow | Cab Booking</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header class="site-header">
+
+        <nav class="navbar">
+
+            <a href="index.html" class="logo">RideNow</a>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html#services">Services</a></li>
+            </ul>
+
+        </nav>
+
+    </header>
+
+
+    <!-- Cab Booking Section -->
+
+    <main>
+
+        <section class="booking-page">
+
+            <div class="booking-container">
+
+                <h2>Book Your Cab</h2>
+
+                <p>Enter your details to book your journey.</p>
+
+
+                <form id="rideForm">
+
+                    <!-- Customer Details -->
+
+                    <h3 class="form-section-title">
+                        Customer Details
+                    </h3>
+
+                    <label for="customerName">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="customerName"
+                        placeholder="Enter your full name"
+                        required
+                    >
+
+                    <label for="customerMobile">
+                        Mobile Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="customerMobile"
+                        placeholder="Enter 10-digit mobile number"
+                        pattern="[6-9][0-9]{9}"
+                        maxlength="10"
+                        inputmode="numeric"
+                        required
+                    >
+
+                    <label for="customerEmail">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="customerEmail"
+                        placeholder="Enter your email"
+                        required
+                    >
+
+
+                    <!-- Journey Details -->
+
+                    <h3 class="form-section-title">
+                        Journey Details
+                    </h3>
+
+                    <label for="pickup">
+                        Pickup Location
+                    </label>
+
+                    <input
+                        type="text"
+                        id="pickup"
+                        placeholder="Enter pickup location"
+                        required
+                    >
+
+                    <label for="drop">
+                        Drop Location
+                    </label>
+
+                    <input
+                        type="text"
+                        id="drop"
+                        placeholder="Enter destination"
+                        required
+                    >
+
+                    <label for="date">
+                        Travel Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="date"
+                        required
+                    >
+
+                    <label for="time">
+                        Travel Time
+                    </label>
+
+                    <input
+                        type="time"
+                        id="time"
+                        required
+                    >
+
+                    <label for="rideType">
+                        Select Ride Type
+                    </label>
+
+                    <select id="rideType" required>
+
+                        <option value="">
+                            Choose Your Ride
+                        </option>
+
+                        <option value="Mini">Mini</option>
+
+                        <option value="Sedan">Sedan</option>
+
+                        <option value="SUV">SUV</option>
+
+                        <option value="Luxury">Luxury</option>
+
+                    </select>
+
+
+                    <!-- Submit Button -->
+
+                    <button type="submit">
+                        Book Now
+                    </button>
+
+                </form>
+
+
+                <!-- Booking Confirmation -->
+
+                <div id="bookingResult" aria-live="polite"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
