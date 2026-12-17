@@ -13,11 +13,7 @@ const PORT = 5000;
 app.use(cors());
 app.use(express.json());
 
-// Connect MongoDB
-connectDB().then(() => {
-
-    // Sample bus data
-    // Sample bus templates
+// Sample bus templates
 const busTemplates = [
     {
         id: 1,
@@ -39,14 +35,18 @@ const busTemplates = [
     }
 ];
 
-// Get all sample buses
+// Home route
+app.get("/", (req, res) => {
+    res.send("RideNow Server is Running!");
+});
+
+// Get buses
 app.get("/api/buses", (req, res) => {
     res.json(busTemplates);
 });
 
-// Search buses for any two different locations
+// Search buses
 app.get("/api/buses/search", (req, res) => {
-
     const source = req.query.source?.trim();
     const destination = req.query.destination?.trim();
 
@@ -62,96 +62,67 @@ app.get("/api/buses/search", (req, res) => {
         });
     }
 
-    // Generate sample buses for the requested route
     const results = busTemplates.map(bus => ({
         id: bus.id,
         name: `${bus.name} - ${source} to ${destination}`,
-        source: source,
-        destination: destination,
+        source,
+        destination,
         price: bus.price,
         type: bus.type
     }));
 
     res.json(results);
 });
-    // Home API
-    app.get("/", (req, res) => {
-        res.send("Welcome to RideNow Backend Server!");
-    });
 
-    // Get all buses
-    app.get("/api/buses", (req, res) => {
-        res.json(buses);
-    });
+// Check booked seats
+app.get("/api/bookings/booked-seats", async (req, res) => {
+    try {
+        const { busName, travelDate } = req.query;
 
-    // Search buses
-    app.get("/api/buses/search", (req, res) => {
-
-        const source = req.query.source;
-        const destination = req.query.destination;
-
-        if (!source || !destination) {
+        if (!busName || !travelDate) {
             return res.status(400).json({
-                message: "Please provide source and destination"
+                message: "Bus name and travel date are required."
             });
         }
 
-        const results = buses.filter(bus =>
-            bus.source.toLowerCase() === source.toLowerCase() &&
-            bus.destination.toLowerCase() === destination.toLowerCase()
+        const requestedDate = new Date(travelDate);
+
+        if (isNaN(requestedDate.getTime())) {
+            return res.status(400).json({
+                message: "Invalid travel date."
+            });
+        }
+
+        const startDate = new Date(requestedDate);
+        startDate.setUTCHours(0, 0, 0, 0);
+
+        const endDate = new Date(startDate);
+        endDate.setUTCDate(endDate.getUTCDate() + 1);
+
+        const bookings = await Booking.find({
+            busName,
+            travelDate: {
+                $gte: startDate,
+                $lt: endDate
+            }
+        });
+
+        const bookedSeats = bookings.flatMap(
+            booking => booking.seats || []
         );
 
-        res.json(results);
-    });
+        res.json(bookedSeats);
 
-    // Get booked seats
-    app.get("/api/bookings/booked-seats", async (req, res) => {
+    } catch (error) {
+        res.status(500).json({
+            message: "Unable to fetch booked seats.",
+            error: error.message
+        });
+    }
+});
 
-        try {
-            const { busName, travelDate } = req.query;
-
-            if (!busName || !travelDate) {
-                return res.status(400).json({
-                    message: "Bus name and travel date are required."
-                });
-            }
-
-            const startDate = new Date(travelDate + "T00:00:00.000Z");
-
-            if (isNaN(startDate.getTime())) {
-                return res.status(400).json({
-                    message: "Invalid travel date."
-                });
-            }
-
-            const endDate = new Date(startDate);
-            endDate.setUTCDate(endDate.getUTCDate() + 1);
-
-            const bookings = await Booking.find({
-                busName: busName,
-                travelDate: {
-                    $gte: startDate,
-                    $lt: endDate
-                }
-            }).select("seats");
-
-            const bookedSeats = bookings.flatMap(
-                booking => booking.seats || []
-            );
-
-            res.json(bookedSeats);
-
-        } catch (error) {
-            res.status(500).json({
-                message: "Unable to fetch booked seats.",
-                error: error.message
-            });
-        }
-    });
-
-    // Create a new bus booking
-    app.post("/api/bookings", async (req, res) => {
-
+// Create a booking
+app.post("/api/bookings", async (req, res) => {
     try {
         const {
             userId,
@@ -167,10 +138,10 @@ app.get("/api/buses/search", (req, res) => {
             ticketPrice
         } = req.body;
 
-        // Check whether the user exists
-        if (!userId) {
+        // Check user
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
             return res.status(401).json({
-                message: "Please log in before booking."
+                message: "Invalid user account. Please log in again."
             });
         }
 
@@ -182,7 +153,20 @@ app.get("/api/buses/search", (req, res) => {
             });
         }
 
-        // Validate passenger count and seats
+        // Validate booking details
+        if (
+            !customerName ||
+            !customerMobile ||
+            !customerEmail ||
+            !source ||
+            !destination ||
+            !busName
+        ) {
+            return res.status(400).json({
+                message: "Please provide all booking details."
+            });
+        }
+
         if (
             !Array.isArray(seats) ||
             seats.length !== Number(passengers) ||
@@ -193,7 +177,6 @@ app.get("/api/buses/search", (req, res) => {
             });
         }
 
-        // Validate seat numbers (1 to 20)
         if (
             seats.some(seat =>
                 !Number.isInteger(seat) || seat < 1 || seat > 20
@@ -205,12 +188,21 @@ app.get("/api/buses/search", (req, res) => {
             });
         }
 
-        // Validate travel date
         const requestedDate = new Date(travelDate);
 
         if (isNaN(requestedDate.getTime())) {
             return res.status(400).json({
                 message: "Invalid travel date."
+            });
+        }
+
+        if (
+            !Number.isInteger(Number(passengers)) ||
+            Number(passengers) < 1 ||
+            Number(passengers) > 20
+        ) {
+            return res.status(400).json({
+                message: "Invalid passenger count."
             });
         }
 
@@ -220,66 +212,73 @@ app.get("/api/buses/search", (req, res) => {
         const endDate = new Date(startDate);
         endDate.setUTCDate(endDate.getUTCDate() + 1);
 
-        // Check already booked seats
+        // Check whether selected seats are already booked
         const existingBookings = await Booking.find({
-            busName: busName,
-            source: source,
-            destination: destination,
+            busName,
+            source,
+            destination,
             travelDate: {
                 $gte: startDate,
                 $lt: endDate
-            },
-            seats: {
-                $in: seats
             }
         });
 
-        if (existingBookings.length > 0) {
+        const bookedSeats = existingBookings.flatMap(
+            booking => booking.seats || []
+        );
+
+        const unavailableSeats = seats.filter(
+            seat => bookedSeats.includes(seat)
+        );
+
+        if (unavailableSeats.length > 0) {
             return res.status(409).json({
-                message: "One or more selected seats are already booked. Please select different seats."
+                message: "Some selected seats are already booked.",
+                unavailableSeats
             });
         }
 
-        // Save booking with user ID
+        // Save booking in MongoDB
         const booking = new Booking({
-            userId,
+            userId: user._id,
             customerName,
             customerMobile,
             customerEmail,
             source,
             destination,
-            travelDate,
-            passengers,
+            travelDate: startDate,
+            passengers: Number(passengers),
             seats,
             busName,
-            ticketPrice,
+            ticketPrice: Number(ticketPrice),
             bookingId: randomUUID()
         });
 
-        const savedBooking = await booking.save();
+        await booking.save();
 
         res.status(201).json({
-            message: "Booking saved successfully!",
-            booking: savedBooking
+            message: "Booking successful!",
+            booking
         });
 
     } catch (error) {
-        res.status(400).json({
-            message: "Booking failed",
+        console.error("Booking error:", error);
+
+        res.status(500).json({
+            message: "Unable to create booking.",
             error: error.message
         });
     }
-
 });
 
-// USER REGISTRATION
-app.post("/api/register", async (req, res) => {   
-     try {
+// Register account
+app.post("/api/register", async (req, res) => {
+    try {
         const { name, email, mobile, password } = req.body;
 
         if (!name || !email || !mobile || !password) {
             return res.status(400).json({
-                message: "All fields are required."
+                message: "Please enter all details."
             });
         }
 
@@ -289,8 +288,10 @@ app.post("/api/register", async (req, res) => {
             });
         }
 
+        const normalizedEmail = email.trim().toLowerCase();
+
         const existingUser = await User.findOne({
-            email: email.toLowerCase()
+            email: normalizedEmail
         });
 
         if (existingUser) {
@@ -301,72 +302,48 @@ app.post("/api/register", async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        const newUser = new User({
+        const user = new User({
             name,
-            email: email.toLowerCase(),
+            email: normalizedEmail,
             mobile,
             password: hashedPassword
         });
 
-        await newUser.save();
+        await user.save();
 
         res.status(201).json({
             message: "Registration successful!",
             user: {
-                id: newUser._id,
-                name: newUser.name,
-                email: newUser.email
+                id: user._id,
+                name: user.name,
+                email: user.email,
+                mobile: user.mobile
             }
         });
 
     } catch (error) {
-        console.error("Registration Error:", error);
+        console.error("Registration error:", error);
 
         res.status(500).json({
-            message: "Registration failed."
-        });
-    }
-});
-    // Get all bookings
-    app.get("/api/bookings/:userId", async (req, res) => {
-
-    try {
-        const { userId } = req.params;
-
-        if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
-            return res.status(400).json({
-                message: "Invalid user ID"
-            });
-        }
-
-        const bookings = await Booking.find({
-            userId: userId
-        }).sort({
-            createdAt: -1
-        });
-
-        res.json(bookings);
-
-    } catch (error) {
-        res.status(500).json({
-            message: "Unable to fetch bookings",
+            message: "Registration failed.",
             error: error.message
         });
     }
 });
-// USER LOGIN
+
+// Login account
 app.post("/api/login", async (req, res) => {
     try {
         const { email, password } = req.body;
 
         if (!email || !password) {
             return res.status(400).json({
-                message: "Email and password are required."
+                message: "Please enter email and password."
             });
         }
 
         const user = await User.findOne({
-            email: email.toLowerCase()
+            email: email.trim().toLowerCase()
         });
 
         if (!user) {
@@ -375,18 +352,18 @@ app.post("/api/login", async (req, res) => {
             });
         }
 
-        const isMatch = await bcrypt.compare(
+        const passwordMatch = await bcrypt.compare(
             password,
             user.password
         );
 
-        if (!isMatch) {
+        if (!passwordMatch) {
             return res.status(401).json({
                 message: "Invalid email or password."
             });
         }
 
-        res.status(200).json({
+        res.json({
             message: "Login successful!",
             user: {
                 id: user._id,
@@ -397,18 +374,50 @@ app.post("/api/login", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Login Error:", error);
+        console.error("Login error:", error);
 
         res.status(500).json({
-            message: "Login failed."
+            message: "Login failed.",
+            error: error.message
         });
     }
 });
-    // Start server
-    app.listen(PORT, () => {
-        console.log("RideNow server running at http://localhost:" + PORT);
-    });
 
-}).catch(error => {
-    console.error("Failed to start RideNow:", error.message);
+// Get bookings for one user
+app.get("/api/bookings/:userId", async (req, res) => {
+    try {
+        const { userId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(userId)) {
+            return res.status(400).json({
+                message: "Invalid user ID."
+            });
+        }
+
+        const bookings = await Booking.find({
+            userId
+        }).sort({ createdAt: -1 });
+
+        res.json(bookings);
+
+    } catch (error) {
+        console.error("History error:", error);
+
+        res.status(500).json({
+            message: "Unable to fetch booking history.",
+            error: error.message
+        });
+    }
 });
+
+// Start server after MongoDB connects
+connectDB()
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`MongoDB Connected Successfully!`);
+            console.log(`RideNow server running at http://localhost:${PORT}`);
+        });
+    })
+    .catch(error => {
+        console.error("Failed to start RideNow:", error.message);
+    });
