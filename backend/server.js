@@ -1,14 +1,15 @@
-const mongoose = require("mongoose");
-const User = require("./models/User");
-const bcrypt = require("bcryptjs");
 const express = require("express");
+const mongoose = require("mongoose");
 const cors = require("cors");
-const connectDB = require("./db");
-const Booking = require("./models/Booking");
+const bcrypt = require("bcryptjs");
 const { randomUUID } = require("crypto");
 
+const connectDB = require("./db");
+const User = require("./models/user");
+const Booking = require("./models/Booking");
+
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
@@ -135,7 +136,8 @@ app.post("/api/bookings", async (req, res) => {
             passengers,
             seats,
             busName,
-            ticketPrice
+            ticketPrice,
+            paymentMethod
         } = req.body;
 
         // Check user
@@ -206,6 +208,31 @@ app.post("/api/bookings", async (req, res) => {
             });
         }
 
+        if (!Number.isFinite(Number(ticketPrice)) || Number(ticketPrice) < 0) {
+            return res.status(400).json({
+                message: "Invalid ticket price."
+            });
+        }
+
+        // Validate payment method
+        const selectedPayment = paymentMethod || "Cash";
+
+        if (!["Demo UPI", "Demo Card", "Cash"].includes(selectedPayment)) {
+            return res.status(400).json({
+                message: "Invalid payment method."
+            });
+        }
+
+        const paymentStatus =
+            selectedPayment === "Cash"
+                ? "Pending (Cash)"
+                : "Paid (Demo)";
+
+        const transactionId =
+            selectedPayment === "Cash"
+                ? "Not Applicable"
+                : "DEMO-" + randomUUID();
+
         const startDate = new Date(requestedDate);
         startDate.setUTCHours(0, 0, 0, 0);
 
@@ -238,7 +265,7 @@ app.post("/api/bookings", async (req, res) => {
             });
         }
 
-        // Save booking in MongoDB
+        // Save booking and payment details in MongoDB
         const booking = new Booking({
             userId: user._id,
             customerName,
@@ -251,6 +278,9 @@ app.post("/api/bookings", async (req, res) => {
             seats,
             busName,
             ticketPrice: Number(ticketPrice),
+            paymentMethod: selectedPayment,
+            paymentStatus,
+            transactionId,
             bookingId: randomUUID()
         });
 
@@ -414,10 +444,10 @@ app.get("/api/bookings/:userId", async (req, res) => {
 connectDB()
     .then(() => {
         app.listen(PORT, () => {
-            console.log(`MongoDB Connected Successfully!`);
             console.log(`RideNow server running at http://localhost:${PORT}`);
         });
     })
     .catch(error => {
         console.error("Failed to start RideNow:", error.message);
+        process.exit(1);
     });

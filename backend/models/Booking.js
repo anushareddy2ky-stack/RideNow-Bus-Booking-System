@@ -60,6 +60,25 @@ const bookingSchema = new mongoose.Schema({
         min: 0
     },
 
+    // Payment Details
+
+    paymentMethod: {
+        type: String,
+        enum: ["Demo UPI", "Demo Card", "Cash"],
+        default: "Cash"
+    },
+
+    paymentStatus: {
+        type: String,
+        enum: ["Paid (Demo)", "Pending (Cash)"],
+        default: "Pending (Cash)"
+    },
+
+    transactionId: {
+        type: String,
+        default: "Not Applicable"
+    },
+
     bookingId: {
         type: String,
         unique: true

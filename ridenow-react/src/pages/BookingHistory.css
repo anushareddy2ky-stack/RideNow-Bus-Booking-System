@@ -1,0 +1,121 @@
+.history-page {
+  min-height: 100vh;
+  background: #f3f6fb;
+  padding-bottom: 40px;
+}
+
+.history-navbar {
+  background: #123b75;
+  color: white;
+  padding: 18px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history-navbar span {
+  color: #f59e0b;
+}
+
+.history-navbar button {
+  background: #f59e0b;
+  color: white;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.history-container {
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.history-container > h1,
+.history-container > p {
+  text-align: center;
+}
+
+.history-container h1 {
+  color: #123b75;
+}
+
+.history-container > p {
+  color: #666;
+}
+
+.booking-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+  margin-top: 30px;
+}
+
+.booking-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  border-left: 5px solid #f59e0b;
+}
+
+.booking-card h2 {
+  color: #123b75;
+  font-size: 20px;
+}
+
+.booking-card p {
+  color: #555;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.booking-card h3 {
+  color: #e68a00;
+  margin-top: 18px;
+}
+
+.booking-status {
+  display: inline-block;
+  background: #dcfce7;
+  color: #15803d;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.no-bookings {
+  text-align: center;
+  background: white;
+  padding: 35px;
+  margin-top: 30px;
+  border-radius: 12px;
+}
+
+.no-bookings h2 {
+  color: #123b75;
+}
+
+.no-bookings button {
+  background: #123b75;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.history-message {
+  color: #c0392b;
+  text-align: center;
+  margin-top: 25px;
+}
+
+@media (max-width: 600px) {
+  .history-container {
+    padding: 12px;
+  }
+}

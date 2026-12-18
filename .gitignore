@@ -1,3 +1,15 @@
+# Node modules
 node_modules/
 backend/node_modules/
+ridenow-react/node_modules/
+
+# Environment files
 .env
+.env.*
+!.env.example
+
+# React build files
+ridenow-react/dist/
+
+# Logs
+npm-debug.log*
